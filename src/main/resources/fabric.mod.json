@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "opensesame",
+  "version": "${version}",
+  "name": "Open Sesame",
+  "description": "Say a keyword near a sculk sensor and it sends a redstone signal.",
+  "license": "Apache-2.0",
+  "icon": "assets/opensesame/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.opensesame.OpenSesameFabric"
+    ],
+    "voicechat": [
+      "dev.opensesame.OpenSesamePlugin"
+    ]
+  },
+  "mixins": [
+    "opensesame.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.4",
+    "java": ">=25",
+    "fabric-api": "*",
+    "voicechat_api": ">=2.6.0"
+  }
+}

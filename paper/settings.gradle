@@ -1,0 +1,10 @@
+pluginManagement {
+	repositories {
+		gradlePluginPortal()
+		maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+	}
+}
+
+// Separate build from the Fabric mod (root project) so Loom and paperweight do not share a plugin classpath.
+// Build with: ./gradlew -p paper build
+rootProject.name = 'open-sesame-paper'

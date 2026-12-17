@@ -1,0 +1,80 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+repositories {
+	maven { url = 'https://maven.maxhenkel.de/repository/public' }
+	maven {
+		url = 'https://api.modrinth.com/maven'
+		content { includeGroup 'maven.modrinth' }
+	}
+	maven { url = 'https://maven.nucleoid.xyz' }
+	mavenCentral()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+
+	// Simple Voice Chat plugin API (provided at runtime by the Simple Voice Chat mod)
+	implementation "de.maxhenkel.voicechat:voicechat-api:${project.voicechat_api_version}"
+	runtimeOnly "de.maxhenkel.voicechat:voicechat-api:${project.voicechat_api_version}:fabric-stub"
+	runtimeOnly "maven.modrinth:simple-voice-chat:fabric-${project.voicechat_mod_version}"
+
+	// Hides our game events from client registry sync so vanilla clients can join
+	implementation include("eu.pb4:polymer-reg-sync-manipulator:${project.polymer_version}")
+
+	// Vosk (bundled natives: linux-x86-64, win32-x86-64, darwin) + JNA, shipped jar-in-jar
+	implementation("com.alphacephei:vosk:${project.vosk_version}") {
+		exclude group: 'net.java.dev.jna'
+	}
+	include "com.alphacephei:vosk:${project.vosk_version}"
+	implementation "net.java.dev.jna:jna:${project.jna_version}"
+	include "net.java.dev.jna:jna:${project.jna_version}"
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+
+	filesMatching("fabric.mod.json") {
+		expand "version": version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+test {
+	useJUnitPlatform()
+}
+
+// Code shared with the Paper plugin (paper/): compiled into both, against Mojang-named Minecraft classes.
+sourceSets {
+	main.java.srcDir 'common/src/main/java'
+	test.java.srcDir 'common/src/test/java'
+}
+
+// Game tests: a headless test server with a fake player (src/gametest). Run with ./gradlew runGameTest.
+fabricApi {
+	configureTests {
+		createSourceSet = true
+		modId = "opensesame-gametest"
+		enableClientGameTests = false
+		eula = true
+	}
+}
+// Keep ./gradlew build as before (unit tests only): game tests start a server, so they run only when asked.
+tasks.named('runGameTest') {
+	onlyIf { gradle.startParameter.taskNames.any { it.endsWith('runGameTest') } }
+}

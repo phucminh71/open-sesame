@@ -1,0 +1,16 @@
+name: OpenSesame
+version: '${version}'
+main: dev.opensesame.OpenSesamePaper
+api-version: '26.4'
+description: Activate sculk sensors with your voice through Simple Voice Chat
+license: Apache-2.0
+depend: [voicechat]
+permissions:
+  opensesame.admin:
+    description: /opensesame unbreakable, list and reload; includes opensesame.edit
+    default: op
+    children:
+      opensesame.edit: true
+  opensesame.edit:
+    description: Add, remove and clear sensor keywords (commands and the echo shard menu)
+    default: op

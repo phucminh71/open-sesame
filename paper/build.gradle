@@ -1,0 +1,61 @@
+plugins {
+	id 'java'
+	id 'io.papermc.paperweight.userdev' version "${paperweight_version}"
+}
+
+repositories {
+	maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+	maven { url = 'https://maven.maxhenkel.de/repository/public' }
+	mavenCentral()
+}
+
+configurations {
+	// Bundled into the plugin jar
+	shade
+	implementation.extendsFrom shade
+}
+
+dependencies {
+	// Paper with Mojang-named Minecraft classes: the shared code (../common) compiles against the same names as Fabric
+	paperweight.paperDevBundle(project.paper_version)
+
+	// Provided at runtime by the Simple Voice Chat plugin
+	compileOnly "de.maxhenkel.voicechat:voicechat-api:${project.voicechat_api_version}"
+
+	// Vosk (bundled natives); JNA is already on the Minecraft server classpath
+	shade("com.alphacephei:vosk:${project.vosk_version}") {
+		exclude group: 'net.java.dev.jna'
+	}
+
+	testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+// Paper 1.20.5+ runs Mojang-named: no reobfuscation
+paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.getField('Companion').get(null).MOJANG_PRODUCTION
+
+sourceSets {
+	main.java.srcDir '../common/src/main/java'
+	test.java.srcDir '../common/src/test/java'
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+}
+
+processResources {
+	def version = project.version
+	inputs.property "version", version
+	filesMatching("plugin.yml") {
+		expand "version": version
+	}
+}
+
+jar {
+	archiveBaseName = 'open-sesame-paper'
+	from { configurations.shade.collect { zipTree(it) } }
+}
+
+test {
+	useJUnitPlatform()
+}
