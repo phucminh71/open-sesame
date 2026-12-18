@@ -1,9 +1,6 @@
 package dev.opensesame;
 
 import com.mojang.brigadier.CommandDispatcher;
-import net.minecraft.commands.arguments.BooleanArgument;
-import net.minecraft.commands.arguments.IntegerArgument;
-import net.minecraft.commands.arguments.StringArgument;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -47,18 +44,18 @@ final class OpenSesameCommand {
         return Commands.literal("opensesame")
                 .requires(OpenSesame.platform().commandRequirement(EDITOR))
                 .then(Commands.literal("add")
-                        .then(Commands.argument("strength", IntegerArgument.integer(1, SensorKeywords.MAX_STRENGTH))
-                                .then(Commands.argument("keyword", StringArgument.greedyString())
+                        .then(Commands.argument("strength", Compat.integer(1, SensorKeywords.MAX_STRENGTH))
+                                .then(Commands.argument("keyword", Compat.greedyString())
                                         .executes(context -> add(context,
-                                                IntegerArgument.getInteger(context, "strength")))))
-                        .then(Commands.argument("keyword", StringArgument.greedyString())
+                                                Compat.getInteger(context, "strength")))))
+                        .then(Commands.argument("keyword", Compat.greedyString())
                                 .executes(context -> add(context, SensorKeywords.MAX_STRENGTH))))
                 .then(Commands.literal("remove")
-                        .then(Commands.argument("keyword", StringArgument.greedyString())
+                        .then(Commands.argument("keyword", Compat.greedyString())
                                 .executes(OpenSesameCommand::remove)))
                 .then(Commands.literal("clear").executes(OpenSesameCommand::clear))
                 .then(Commands.literal("unbreakable").requires(OpenSesame.platform().commandRequirement(OP))
-                        .then(Commands.argument("unbreakable", BooleanArgument.bool())
+                        .then(Commands.argument("unbreakable", Compat.bool())
                                 .executes(OpenSesameCommand::unbreakable)))
                 .then(Commands.literal("list").requires(OpenSesame.platform().commandRequirement(OP)).executes(OpenSesameCommand::list))
                 .then(Commands.literal("reload").requires(OpenSesame.platform().commandRequirement(OP)).executes(OpenSesameCommand::reload));
@@ -124,7 +121,7 @@ final class OpenSesameCommand {
     }
 
     private static String keyword(CommandContext<CommandSourceStack> context) {
-        String keyword = OpenSesameConfig.normalize(StringArgument.getString(context, "keyword"));
+        String keyword = OpenSesameConfig.normalize(Compat.getString(context, "keyword"));
         if (keyword.isEmpty()) {
             context.getSource().sendFailure(Component.literal("Keyword must contain letters or digits"));
             return null;
@@ -146,7 +143,7 @@ final class OpenSesameCommand {
     }
 
     private static int unbreakable(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
-        boolean unbreakable = BooleanArgument.getBool(context, "unbreakable");
+        boolean unbreakable = Compat.getBool(context, "unbreakable");
         SculkSensorBlockEntity sensor = targetSensor(context);
         if (sensor == null)
             return 0;

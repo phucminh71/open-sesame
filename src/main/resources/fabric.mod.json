@@ -20,8 +20,8 @@
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": "~26.4",
-    "java": ">=25",
+    "minecraft": "${minecraft}",
+    "java": ">=${java}",
     "fabric-api": "*",
     "voicechat_api": ">=2.6.0"
   }

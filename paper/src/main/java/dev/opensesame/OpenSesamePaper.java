@@ -141,8 +141,8 @@ public final class OpenSesamePaper extends JavaPlugin implements Platform, Liste
     public void onBreak(BlockBreakEvent event) {
         if (unbreakable(event.getBlock())) {
             event.setCancelled(true);
-            ((CraftPlayer) event.getPlayer()).getHandle()
-                    .sendOverlayMessage(Component.literal("This sculk sensor is unbreakable"));
+            Compat.overlay(((CraftPlayer) event.getPlayer()).getHandle(),
+                    Component.literal("This sculk sensor is unbreakable"));
         }
     }
 

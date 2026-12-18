@@ -24,7 +24,6 @@ import net.minecraft.server.dialog.body.PlainMessage;
 import net.minecraft.server.dialog.input.NumberRangeInput;
 import net.minecraft.server.dialog.input.TextInput;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.SculkSensorBlockEntity;
@@ -83,7 +82,7 @@ public final class KeywordMenu {
         boolean calibrated = sensor.getBlockState().is(Blocks.CALIBRATED_SCULK_SENSOR);
         String text = (calibrated ? "Calibrated sculk sensor" : "Sculk sensor")
                 + " · hears " + sensor.getVibrationUser().getListenerRadius() + " blocks";
-        return new ItemBody(new ItemStackTemplate(calibrated ? Items.CALIBRATED_SCULK_SENSOR : Items.SCULK_SENSOR),
+        return Compat.itemBody(calibrated ? Items.CALIBRATED_SCULK_SENSOR : Items.SCULK_SENSOR,
                 Optional.of(new PlainMessage(Component.literal(text), WIDTH - 30)), false, true, 16, 16);
     }
 

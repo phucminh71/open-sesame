@@ -9,12 +9,8 @@ import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleBuilder;
 import net.fabricmc.fabric.api.gamerule.v1.GameRuleEvents;
-import net.fabricmc.fabric.api.permission.v1.PermissionContext;
-import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.CommandPermissionLevels;
-import net.minecraft.commands.Commands;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,8 +25,6 @@ import java.nio.file.Path;
 import java.util.function.Predicate;
 
 public final class OpenSesameFabric implements ModInitializer, Platform {
-
-    private static final Predicate<CommandSourceStack> OP = Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS);
 
     private static GameRule<Boolean> playersEditKeywords;
 
@@ -63,7 +57,7 @@ public final class OpenSesameFabric implements ModInitializer, Platform {
         });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, blockEntity) -> {
             if (level instanceof ServerLevel serverLevel && SensorKeywords.isUnbreakable(serverLevel, pos, state)) {
-                player.sendOverlayMessage(Component.literal("This sculk sensor is unbreakable"));
+                Compat.overlay(player, Component.literal("This sculk sensor is unbreakable"));
                 return false;
             }
             return true;
@@ -77,19 +71,16 @@ public final class OpenSesameFabric implements ModInitializer, Platform {
 
     @Override
     public boolean isAdmin(CommandSourceStack source) {
-        return OP.test(source);
+        return FabricCompat.OP.test(source);
     }
 
     @Override
     public boolean canEdit(CommandSourceStack source) {
-        return OP.test(source) || (source.isPlayer() && source.getLevel().getGameRules().get(playersEditKeywords));
+        return FabricCompat.OP.test(source) || (source.isPlayer() && source.getLevel().getGameRules().get(playersEditKeywords));
     }
 
     @Override
     public Predicate<CommandSourceStack> commandRequirement(Predicate<CommandSourceStack> check) {
-        return PermissionPredicates.custom(context -> {
-            CommandSourceStack source = context.get(PermissionContext.COMMAND_SOURCE_STACK);
-            return source != null && check.test(source);
-        }, false);
+        return FabricCompat.requirement(check);
     }
 }

@@ -9,6 +9,16 @@ repositories {
 	mavenCentral()
 }
 
+def shared = new Properties()
+file('../gradle.properties').withInputStream { shared.load(it) }
+def mc = findProperty('mc') ?: shared.mc
+file("../versions/${mc}/gradle.properties").withInputStream { shared.load(it) }
+shared.each { key, value -> if (!(key in ['version', 'group']) && !ext.has(key)) ext.set(key, value) }
+
+version = "${shared.version}+${mc}"
+group = shared.group
+layout.buildDirectory = file("build/${mc}")
+
 configurations {
 	// Bundled into the plugin jar
 	shade
@@ -35,19 +45,19 @@ dependencies {
 paperweight.reobfArtifactConfiguration = io.papermc.paperweight.userdev.ReobfArtifactConfiguration.getField('Companion').get(null).MOJANG_PRODUCTION
 
 sourceSets {
-	main.java.srcDir '../common/src/main/java'
+	main.java.srcDirs '../common/src/main/java', "../versions/${project.code}/common"
 	test.java.srcDir '../common/src/test/java'
 }
 
 tasks.withType(JavaCompile).configureEach {
-	it.options.release = 25
+	it.options.release = project.java_version.toInteger()
 }
 
 processResources {
-	def version = project.version
-	inputs.property "version", version
+	def values = [version: project.version, api: project.paper_api_version]
+	inputs.properties values
 	filesMatching("plugin.yml") {
-		expand "version": version
+		expand values
 	}
 }
 

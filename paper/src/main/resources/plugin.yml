@@ -1,7 +1,7 @@
 name: OpenSesame
 version: '${version}'
 main: dev.opensesame.OpenSesamePaper
-api-version: '26.4'
+api-version: '${api}'
 description: Activate sculk sensors with your voice through Simple Voice Chat
 license: Apache-2.0
 depend: [voicechat]
