@@ -70,7 +70,7 @@ final class Utterance {
                 engine.executor().execute(this::drain);
             } catch (RejectedExecutionException e) {
                 draining = false;
-                queue.clear();
+                abandon();
                 return false;
             }
         }
@@ -98,8 +98,16 @@ final class Utterance {
         } catch (RejectedExecutionException e) {
             synchronized (this) {
                 draining = false;
-                queue.clear();
+                abandon();
             }
+        }
+    }
+
+    private void abandon() {
+        queue.clear();
+        if (recognizer != null) {
+            recognizer.close();
+            recognizer = null;
         }
     }
 

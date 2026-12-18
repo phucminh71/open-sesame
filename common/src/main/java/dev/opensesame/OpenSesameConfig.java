@@ -24,7 +24,7 @@ public final class OpenSesameConfig {
 
     public String language = "en-us";
 
-    public int maxRecognizers = 4;
+    public int maxRecognizers = 16;
 
     public int recognizerThreads = 2;
 

@@ -38,7 +38,7 @@ public final class OpenSesameFabric implements ModInitializer, Platform {
     public void onInitialize() {
         Path configFile = FabricLoader.getInstance().getConfigDir().resolve(OpenSesame.MOD_ID).resolve("config.json");
 
-        playersEditKeywords = GameRuleBuilder.forBoolean(false)
+        playersEditKeywords = GameRuleBuilder.forBoolean(true)
                 .buildAndRegister(Identifier.fromNamespaceAndPath(OpenSesame.MOD_ID, "players_edit_keywords"));
         RegistrySyncUtils.setServerEntry(BuiltInRegistries.GAME_RULE, playersEditKeywords);
         GameRuleEvents.changeCallback(playersEditKeywords).register((value, server) ->

@@ -13,4 +13,4 @@ permissions:
       opensesame.edit: true
   opensesame.edit:
     description: Add, remove and clear sensor keywords (commands and the echo shard menu)
-    default: op
+    default: true

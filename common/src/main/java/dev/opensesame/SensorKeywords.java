@@ -27,6 +27,17 @@ public final class SensorKeywords {
     static final int MAX_STRENGTH = 15;
     private static final String KEYWORDS = "keywords";
     private static final String UNBREAKABLE = "unbreakable";
+    private static final CompoundTag HAS_KEYWORDS = new CompoundTag();
+    private static final CompoundTag IS_UNBREAKABLE = new CompoundTag();
+
+    static {
+        CompoundTag keywords = new CompoundTag();
+        keywords.put(KEYWORDS, new CompoundTag());
+        HAS_KEYWORDS.put(OpenSesame.MOD_ID, keywords);
+        CompoundTag unbreakable = new CompoundTag();
+        unbreakable.putBoolean(UNBREAKABLE, true);
+        IS_UNBREAKABLE.put(OpenSesame.MOD_ID, unbreakable);
+    }
 
     private SensorKeywords() {
     }
@@ -35,7 +46,12 @@ public final class SensorKeywords {
     }
 
     public static boolean isBound(ServerLevel level, BlockPos pos) {
-        return level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sensor && !get(sensor).isEmpty();
+        return level.getBlockEntity(pos) instanceof SculkSensorBlockEntity sensor && matches(sensor, HAS_KEYWORDS);
+    }
+
+    private static boolean matches(BlockEntity sensor, CompoundTag probe) {
+        CustomData data = sensor.components().get(DataComponents.CUSTOM_DATA);
+        return data != null && data.matchedBy(probe);
     }
 
     static Map<String, Integer> get(BlockEntity sensor) {
@@ -85,7 +101,7 @@ public final class SensorKeywords {
 
     public static boolean isUnbreakable(ServerLevel level, BlockPos pos, BlockState state) {
         return state.getBlock() instanceof SculkSensorBlock && level.getBlockEntity(pos) instanceof SculkSensorBlockEntity
-                sensor && customTag(sensor).getCompoundOrEmpty(OpenSesame.MOD_ID).getBooleanOr(UNBREAKABLE, false);
+                sensor && matches(sensor, IS_UNBREAKABLE);
     }
 
     static void setUnbreakable(SculkSensorBlockEntity sensor, boolean unbreakable) {
@@ -141,7 +157,7 @@ public final class SensorKeywords {
                     continue;
                 for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
                     if (blockEntity instanceof SculkSensorBlockEntity sensor && !sensor.isRemoved()
-                            && sensor.getBlockPos().distToCenterSqr(center) <= radiusSqr) {
+                            && sensor.getBlockPos().distToCenterSqr(center) <= radiusSqr && matches(sensor, HAS_KEYWORDS)) {
                         Map<String, Integer> keywords = get(sensor);
                         if (!keywords.isEmpty())
                             found.add(new Bound(sensor, keywords));
